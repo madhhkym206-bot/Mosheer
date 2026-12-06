@@ -1,0 +1,36 @@
+pieceButton.setOnClickListener(clickedView->{
+    boardEditor.setSelectedPiece(piece);
+    editorPieceLabel.setText("القطعة المختارة: "+pieceName);
+});
+
+editorTurnButton.setOnClickListener(clickedView->{
+    editorTurn=editorTurn=='w'?'b':'w';
+    editorTurnButton.setText("الدور: "+(editorTurn=='w'?"الأبيض":"الأسود"));
+});
+
+syncEditor.setOnClickListener(clickedView->{
+    boardEditor.setPosition(position);
+    editorTurn=position.sideToMove;
+    editorTurnButton.setText("الدور: "+(editorTurn=='w'?"الأبيض":"الأسود"));
+    toast("تم تحديث المحرر من الوضعية الحالية");
+});
+
+applyEditor.setOnClickListener(clickedView->{
+    if(editorTurn!='w'&&editorTurn!='b'){
+        toast("حدد صاحب الدور أولاً");
+        return;
+    }
+    try{
+        position=ChessPosition.fromBoard(boardEditor.getBoardCopy(),editorTurn);
+        resetHistory();
+        refreshPosition();
+        setStatus("تم اعتماد الرقعة اليدوية وتحويلها إلى FEN.");
+        toast("تم اعتماد الوضعية");
+    }catch(IllegalArgumentException ex){
+        toast("الوضعية غير صالحة: "+ex.getMessage());
+    }
+});
+
+playMove.setOnClickListener(clickedView->playManualMove());
+undo.setOnClickListener(clickedView->undoMove());
+exportPgn.setOnClickListener(clickedView->sharePgn());
